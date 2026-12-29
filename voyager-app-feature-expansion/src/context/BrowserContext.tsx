@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useDatabase } from './DatabaseContext';
 import { dbService } from '../utils/db';
 import { genUUID } from '../utils/id';
-import { BrowserTab, BrowserHistoryEntry, BrowserBookmark, WebClip } from '../types';
+import { Block, BrowserTab, BrowserHistoryEntry, BrowserBookmark, WebClip } from '../types';
 import { getTodayJournalId } from '../mockData';
 
 export function normalizeInputToUrl(
@@ -18,7 +18,7 @@ export function normalizeInputToUrl(
   }
 
   // Check if it looks like a domain name
-  const domainRegex = /^[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?$/i;
+  const domainRegex = /^[a-z0-9]+([.-][a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?$/i;
   if (domainRegex.test(trimmed)) {
     return 'https://' + trimmed;
   }
@@ -37,7 +37,7 @@ export function normalizeInputToUrl(
   return `https://duckduckgo.com/?q=${encodeURIComponent(trimmed)}`;
 }
 
-function findLastBlockId(blocks: any[]): string {
+function findLastBlockId(blocks: Block[]): string {
   if (blocks.length === 0) return '';
   const last = blocks[blocks.length - 1];
   if (last.children && last.children.length > 0) {

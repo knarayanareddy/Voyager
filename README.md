@@ -1,5 +1,51 @@
 # Voyager: Logseq Mobile & Samsung S23 Ultra Simulator
 
+## Repository contents
+
+This repository holds three iterations of the same React/Vite/Tailwind Logseq simulator. Each directory is a standalone app with its own `package.json` and lockfile:
+
+| Directory | Status | Notes |
+| --- | --- | --- |
+| `voyager-app-feature-expansion` | Main version, tested in CI | Adds browser and media tools, unit tests (Vitest), smoke E2E tests (Playwright), lint, typecheck, and build. |
+| `voyager-repository-technical-analysis` | Earlier version | Notes, graph, flashcards, and persistence. Typecheck and build only. |
+| `voyager-repository-deep-dive` | Earliest version | Core notes, graph, and flashcards prototype. Typecheck and build only. |
+
+### Setup and checks
+
+Use Node.js 22 or newer. Run each command inside one of the directories above:
+
+```bash
+npm ci
+npm run dev      # local development server on loopback
+npm run build    # single-file bundle in dist/index.html
+```
+
+Extra checks for `voyager-app-feature-expansion`:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run test:coverage
+npm run test:e2e -- e2e/smoke.spec.ts   # needs Playwright browsers
+```
+
+### Security and privacy notes
+
+- All note data stays in the browser (IndexedDB/local state). There is no backend.
+- The embedded browser uses a sandboxed iframe. Strict mode omits `allow-same-origin`. Compat mode adds it, so use strict mode for untrusted sites.
+- External links open with `noopener,noreferrer`.
+- The vault import accepts local JSON files and resets local state. Export your vault before you import another file.
+- Microphone, camera, and the Whisper transcription flow are local simulations. Review browser permission prompts before use.
+
+### Known limitations
+
+- Whisper transcription is simulated, not a real model.
+- The technical-analysis and deep-dive versions have no automated tests and no E2E coverage.
+- Browser embedding depends on the target site's `X-Frame-Options`/CSP; the app shows a fallback banner when embedding fails.
+
+---
+
 An ultra-realistic, end-to-end simulation of the **Logseq** privacy-first knowledge base running inside a pixel-perfect **Samsung Galaxy S23 Ultra** flagship smartphone. This application is built using **React, Vite, and Tailwind CSS**, featuring physical hardware buttons, S-Pen Air Command overlay tools, a fully-featured **Media Studio** (with webcam access, live audio recorder with waveform editor, Whisper transcription engine, and full vector image editing), an interactive physics knowledge graph, spaced repetition flashcards, and a multi-pane split-screen editor.
 
 ---

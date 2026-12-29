@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /voyager-app-feature-expansion
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /voyager-repository-deep-dive
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /voyager-repository-technical-analysis
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
