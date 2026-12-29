@@ -33,14 +33,18 @@ export default function SettingsView() {
     try {
       const text = await file.text();
       const vault = JSON.parse(text);
-      if (!vault.version || !vault.db) throw new Error('Invalid vault file');
+      if (!vault || vault.version !== 1 || !vault.db || typeof vault.db !== 'object' || Array.isArray(vault.db)) {
+        throw new Error('Invalid vault file');
+      }
+      const favorites = Array.isArray(vault.favorites) ? vault.favorites : [];
+      const settings = vault.settings && typeof vault.settings === 'object' ? vault.settings : {};
       // Build a complete, clean DatabaseState from the vault — no stale runtime fields
       dispatch({
         type: 'HYDRATE',
         state: {
           db: vault.db,
-          favorites: vault.favorites || [],
-          settings: { ...state.settings, ...(vault.settings || {}) },
+          favorites,
+          settings: { ...state.settings, ...settings },
           mediaAttachments: [],
           audioNotes: [],
           currentPageId: Object.keys(vault.db)[0] || '',
@@ -49,7 +53,7 @@ export default function SettingsView() {
           backlinksRaw: {},
           dirtyPageIds: [],
           reviews: {},
-        } as any,
+        },
       });
       alert('Vault restored! Reloading...');
       window.location.reload();
@@ -230,40 +234,55 @@ export default function SettingsView() {
           <div className="space-y-3">
             <div>
               <p className="text-slate-400 text-xs mb-1">Default Search Engine</p>
-              <input
-                type="text"
-                value={(settings as any).browserSearchEngine ?? 'https://duckduckgo.com/?q='}
-                onChange={e => update({ browserSearchEngine: e.target.value } as any)}
-                placeholder="https://duckduckgo.com/?q="
+              <select
+                value={settings.browserSearchEngine}
+                onChange={e => update({ browserSearchEngine: e.target.value as typeof settings.browserSearchEngine })}
                 className="w-full bg-slate-800 text-slate-200 text-xs px-2 py-1.5 rounded-lg border border-slate-700 outline-none focus:border-indigo-500 transition-colors"
-              />
+              >
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="google">Google</option>
+                <option value="custom">Custom URL</option>
+                <option value="none">Treat input as URL</option>
+              </select>
             </div>
+            {settings.browserSearchEngine === 'custom' && (
+              <div>
+                <p className="text-slate-400 text-xs mb-1">Custom Search URL (%s = query)</p>
+                <input
+                  type="text"
+                  value={settings.browserCustomSearchUrl ?? ''}
+                  onChange={e => update({ browserCustomSearchUrl: e.target.value })}
+                  placeholder="https://example.com/search?q=%s"
+                  className="w-full bg-slate-800 text-slate-200 text-xs px-2 py-1.5 rounded-lg border border-slate-700 outline-none focus:border-indigo-500 transition-colors"
+                />
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <span className="text-slate-400 text-xs">Save History</span>
               <button
-                onClick={() => update({ browserSaveHistory: !((settings as any).browserSaveHistory ?? true) } as any)}
+                onClick={() => update({ browserPersistHistory: !settings.browserPersistHistory })}
                 className={`w-10 h-5 rounded-full transition-colors ${
-                  ((settings as any).browserSaveHistory ?? true) ? 'bg-indigo-600' : 'bg-slate-700'
+                  settings.browserPersistHistory ? 'bg-indigo-600' : 'bg-slate-700'
                 }`}
               >
                 <div className={`w-4 h-4 rounded-full bg-white transition-transform m-0.5 ${
-                  ((settings as any).browserSaveHistory ?? true) ? 'translate-x-5' : ''
+                  settings.browserPersistHistory ? 'translate-x-5' : ''
                 }`} />
               </button>
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-slate-400 text-xs">Strict Sandbox</span>
-                <p className="text-slate-600 text-[10px] mt-0.5">Blocks scripts &amp; forms in embedded pages.</p>
+                <p className="text-slate-600 text-[10px] mt-0.5">Blocks same-origin access in embedded pages.</p>
               </div>
               <button
-                onClick={() => update({ browserStrictSandbox: !((settings as any).browserStrictSandbox ?? true) } as any)}
+                onClick={() => update({ browserSandboxMode: settings.browserSandboxMode === 'strict' ? 'compat' : 'strict' })}
                 className={`w-10 h-5 rounded-full transition-colors ${
-                  ((settings as any).browserStrictSandbox ?? true) ? 'bg-indigo-600' : 'bg-slate-700'
+                  settings.browserSandboxMode === 'strict' ? 'bg-indigo-600' : 'bg-slate-700'
                 }`}
               >
                 <div className={`w-4 h-4 rounded-full bg-white transition-transform m-0.5 ${
-                  ((settings as any).browserStrictSandbox ?? true) ? 'translate-x-5' : ''
+                  settings.browserSandboxMode === 'strict' ? 'translate-x-5' : ''
                 }`} />
               </button>
             </div>
