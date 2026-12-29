@@ -40,7 +40,7 @@
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "fake-indexeddb": "^6.2.5",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.2.5",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
